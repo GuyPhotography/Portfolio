@@ -105,12 +105,26 @@ const l=stops(),y=scrollY,n=ev.deltaY>0?l.find(v=>v>y+5):[...l].reverse().find(v
 document.querySelectorAll('.menu a').forEach(a=>a.onclick=ev=>{ev.preventDefault();if(!busy)go(top_(document.querySelector(a.getAttribute('href'))))});
 document.querySelector('.home').onclick=()=>{if(!busy)go(0,2000)};
 
-// Stills: automatic slideshow (the infinite loop and arrows come from the shared .g code above)
-(()=>{const g=document.querySelector('#stills .g'),arrows=g.nextElementSibling,DELAY=3000;let timer,seen=false;
-const next=()=>{if(seen&&!d.open&&!document.hidden){const c=g.children;g.scrollBy({left:c[1].offsetLeft-c[0].offsetLeft,behavior:calm?'instant':'smooth'})}};
-const restart=()=>{clearInterval(timer);timer=setInterval(next,DELAY)};
-['pointerdown','touchstart','touchend','wheel'].forEach(e=>g.addEventListener(e,restart,{passive:true}));
-arrows.addEventListener('click',restart);d.addEventListener('close',restart);
-if('IntersectionObserver' in window)new IntersectionObserver(es=>{seen=es[es.length-1].isIntersecting;if(seen)restart()},{threshold:.4}).observe(g);else seen=true;
-restart()})();
+// סטילס: תנועה רציפה ואיטית שמאלה
+(()=>{const g=document.querySelector('#stills .g'),arrows=g.nextElementSibling,SPEED=40; // פיקסלים בשנייה
+if(calm)return;
+g.style.scrollSnapType='none';
+g.querySelectorAll('img').forEach(i=>i.loading='eager');
+let pos=g.scrollLeft,last=performance.now(),holdUntil=0;
+const hold=()=>{holdUntil=performance.now()+1500};
+['pointerdown','touchstart','touchmove','touchend','wheel'].forEach(e=>g.addEventListener(e,hold,{passive:true}));
+arrows.addEventListener('click',hold);
+addEventListener('resize',()=>{pos=g.scrollLeft});
+requestAnimationFrame(function step(now){
+  const dt=Math.min(now-last,50);last=now;
+  if(now<holdUntil)pos=g.scrollLeft;
+  else{
+    const c=g.children,n=c.length/5,W=c[n].offsetLeft-c[0].offsetLeft,
+    end=c[2*n].offsetLeft-(g.clientWidth-c[0].offsetWidth)/2+W;
+    pos+=SPEED*dt/1000;
+    if(pos>=end)pos-=W;
+    g.scrollLeft=pos;
+  }
+  requestAnimationFrame(step);
+})})();
 </script></body></html>
