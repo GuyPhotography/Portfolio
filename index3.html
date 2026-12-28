@@ -49,4 +49,474 @@
       padding: 16px 20px;
       background: rgba(7, 7, 9, 0.72);
       backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: color 0.25s ease;
+    }
+
+    nav a:hover,
+    nav a.active {
+      color: var(--text);
+    }
+
+    /* סקשנים */
+    section {
+      min-height: 100svh;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 90px clamp(18px, 5vw, 64px) 50px;
+      position: relative;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: clamp(2.4rem, 6vw, 4.8rem);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    p.lead {
+      font-size: clamp(1.05rem, 2vw, 1.35rem);
+      color: var(--muted);
+      max-width: 680px;
+      line-height: 1.65;
+      margin-bottom: 28px;
+    }
+
+    /* פתיחה / Showreel */
+    #sh {
+      text-align: center;
+    }
+
+    #sh .v {
+      width: min(100%, 880px);
+      aspect-ratio: 16 / 9;
+      border-radius: 18px;
+      object-fit: cover;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease;
+    }
+
+    #sh .v:hover {
+      transform: scale(1.02);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    /* סקשן אודות */
+    .me {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .me img {
+      width: min(320px, 75vw);
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+    }
+
+    @media (max-width: 768px) {
+      .me {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .me img {
+        margin: 0 auto;
+        order: -1;
+      }
+      p.lead {
+        margin-inline: auto;
+      }
+    }
+
+    /* גלריה אופקית עם חצים */
+    .g {
+      display: flex;
+      gap: 18px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      padding: 8px 4px 16px;
+      scrollbar-width: none;
+    }
+
+    .g::-webkit-scrollbar {
+      display: none;
+    }
+
+    .g .v {
+      flex: 0 0 min(82vw, 420px);
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      scroll-snap-align: center;
+      transition: transform 0.3s ease, border-color 0.3s ease;
+      background: var(--surface);
+    }
+
+    .g .v.tall {
+      aspect-ratio: 4 / 5;
+      flex: 0 0 min(72vw, 300px);
+    }
+
+    .g .v:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    .arrows {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-start;
+      margin-top: 8px;
+    }
+
+    .arrows button {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .arrows button:hover {
+      background: rgba(255, 255, 255, 0.14);
+      transform: scale(1.06);
+    }
+
+    /* כרטיסי יצירת קשר */
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 26px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      transform: translateY(-2px);
+    }
+
+    .btn.primary {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    /* אנימציות כניסה עם Motion Blur */
+    .a {
+      opacity: 0;
+      transform: translateY(28px) scale(0.96);
+      filter: blur(10px);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .a.on {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+
+    /* Lightbox / Dialog עם Motion Blur */
+    dialog#dlg {
+      padding: 0;
+      border: none;
+      background: transparent;
+      max-width: min(94vw, 1080px);
+      width: 100%;
+      margin: auto;
+      overflow: visible;
+    }
+
+    dialog#dlg::backdrop {
+      background: rgba(0, 0, 0, 0.86);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    dialog#dlg[open] {
+      animation: pop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes pop {
+      from {
+        opacity: 0;
+        transform: translateY(30px) scale(0.85);
+        filter: blur(10px);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+        filter: none;
+      }
+    }
+
+    dialog#dlg .close-btn {
+      position: absolute;
+      top: -46px;
+      inset-inline-end: 0;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(20, 20, 24, 0.9);
+      color: #fff;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    #dlg-body .box {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: none;
+      border-radius: 16px;
+      background: #000;
+      display: block;
+    }
+
+    #dlg-body .photo {
+      max-width: 100%;
+      max-height: 82svh;
+      margin: 0 auto;
+      display: block;
+      border-radius: 14px;
+      object-fit: contain;
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="#sh">ראשי</a>
+    <a href="#me">עליי</a>
+    <a href="#film">צילום וידאו</a>
+    <a href="#stills">סטילס</a>
+    <a href="#edit">עריכה</a>
+    <a href="#color">צבע</a>
+    <a href="#contact">קשר</a>
+  </nav>
+
+  <!-- עמוד פתיחה / Showreel -->
+  <section id="sh">
+    <div class="wrap" style="display:flex;flex-direction:column;align-items:center;">
+      <h1>גיא ארדיטי</h1>
+      <p class="lead">צלם, עורך וידאו וקולוריסט. משלב ביצוע מדויק ושליטה מלאה – מהסט ועד התוצאה הסופית.</p>
+      <!-- החלף את VIDEO_ID במזהה של השוריל מיוטיוב -->
+      <img class="v" src="https://img.youtube.com/vi/rq2QHwAIWyo/maxresdefault.jpg" alt="Showreel" />
+    </div>
+  </section>
+
+  <!-- עליי -->
+  <section id="me">
+    <div class="wrap me">
+      <div>
+        <h2>עליי</h2>
+        <p class="lead">
+          סטודנט לקולנוע וטלוויזיה, צלם, תאורן, עורך וידאו וקולוריסט מכרמיאל.
+          מתמחה בצילומי רכב, פרסומות, סרטים קצרים ואירועים.
+        </p>
+      </div>
+      <!-- החלף כאן בתמונה האישית שלך (base64 או קישור) -->
+      <img src="https://via.placeholder.com/600x750/111116/f5f5f7?text=Guy+Arditi" alt="גיא ארדיטי" />
+    </div>
+  </section>
+
+  <!-- צילום וידאו -->
+  <section id="film">
+    <div class="wrap">
+      <h2>צילום וידאו</h2>
+      <p class="lead">סרטים קצרים, פרסומות וצילומי תנועה.</p>
+      <div class="g">
+        <!-- כל תמונה עם img.youtube.com/vi/ID/... תיפתח אוטומטית כסרטון -->
+        <img class="v" src="https://img.youtube.com/vi/rq2QHwAIWyo/hqdefault.jpg" alt="פרויקט 1" />
+        <img class="v" src="https://via.placeholder.com/800x450/111116/f5f5f7?text=Video+2" alt="פרויקט 2" />
+        <img class="v" src="https://via.placeholder.com/800x450/111116/f5f5f7?text=Video+3" alt="פרויקט 3" />
+      </div>
+      <div class="arrows">
+        <button type="button" aria-label="הקודם">→</button>
+        <button type="button" aria-label="הבא">←</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- סטילס -->
+  <section id="stills">
+    <div class="wrap">
+      <h2>סטילס</h2>
+      <p class="lead">מהעדשה ועד Lightroom – שליטה מלאה באור, צבע ופריים.</p>
+      <div class="g">
+        <img class="v tall" src="https://via.placeholder.com/600x750/111116/f5f5f7?text=Stills+1" alt="סטילס 1" />
+        <img class="v tall" src="https://via.placeholder.com/600x750/111116/f5f5f7?text=Stills+2" alt="סטילס 2" />
+        <img class="v tall" src="https://via.placeholder.com/600x750/111116/f5f5f7?text=Stills+3" alt="סטילס 3" />
+      </div>
+      <div class="arrows">
+        <button type="button" aria-label="הקודם">→</button>
+        <button type="button" aria-label="הבא">←</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- עריכה -->
+  <section id="edit">
+    <div class="wrap">
+      <h2>עריכה</h2>
+      <p class="lead">קצב, סיפור ודיוק בפריים.</p>
+      <div class="g">
+        <img class="v" src="https://via.placeholder.com/800x450/111116/f5f5f7?text=Edit+1" alt="עריכה 1" />
+        <img class="v" src="https://via.placeholder.com/800x450/111116/f5f5f7?text=Edit+2" alt="עריכה 2" />
+      </div>
+      <div class="arrows">
+        <button type="button" aria-label="הקודם">→</button>
+        <button type="button" aria-label="הבא">←</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- צבע / קולור גריידינג -->
+  <section id="color">
+    <div class="wrap">
+      <h2>צבע</h2>
+      <p class="lead">עיצוב תמונה עם שליטה מלאה ב-DaVinci Resolve.</p>
+      <div class="g">
+        <img class="v" src="https://via.placeholder.com/800x450/111116/f5f5f7?text=Color+1" alt="צבע 1" />
+        <img class="v" src="https://via.placeholder.com/800x450/111116/f5f5f7?text=Color+2" alt="צבע 2" />
+      </div>
+      <div class="arrows">
+        <button type="button" aria-label="הקודם">→</button>
+        <button type="button" aria-label="הבא">←</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- יצירת קשר -->
+  <section id="contact">
+    <div class="wrap" style="text-align:center;display:flex;flex-direction:column;align-items:center;">
+      <h2>בואו נעבוד יחד</h2>
+      <p class="lead">זמין לפרויקטים חדשים, צילומי רכב, פרסומות, עריכה וקולור גריידינג.</p>
+      <div class="row" style="justify-content:center;">
+        <a class="btn primary" href="https://instagram.com/guy.rdt" target="_blank" rel="noopener">אינסטגרם @guy.rdt</a>
+        <a class="btn" href="mailto:your@email.com">שלח מייל</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lightbox / Dialog -->
+  <dialog id="dlg">
+    <button type="button" class="close-btn" aria-label="סגירה" onclick="closeDlg()">✕</button>
+    <div id="dlg-body"></div>
+  </dialog>
+
+  <script>
+    const dlg = document.getElementById('dlg');
+    const dlgBody = document.getElementById('dlg-body');
+
+    function closeDlg() {
+      dlgBody.innerHTML = '';
+      dlg.close();
+    }
+
+    dlg.addEventListener('click', (e) => {
+      if (e.target === dlg) closeDlg();
+    });
+
+    // פתיחת סרטוני YouTube או תמונות בלחיצה
+    document.querySelectorAll('#sh .v, .g .v').forEach((el) => {
+      el.addEventListener('click', () => {
+        const m = el.src.match(/vi\/([^/]+)/);
+        dlgBody.innerHTML = m
+          ? `<iframe class="box" src="https://www.youtube.com/embed/${m[1]}?autoplay=1&rel=0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`
+          : `<img class="photo" src="${el.src}" alt="${el.alt || ''}">`;
+        dlg.showModal();
+      });
+    });
+
+    // חיצי ניווט בגלריות (RTL)
+    document.querySelectorAll('.arrows').forEach((arr) => {
+      const g = arr.previousElementSibling;
+      const btns = arr.querySelectorAll('button');
+      if (g && btns.length === 2) {
+        btns[0].onclick = () => g.scrollBy({ left: g.clientWidth * 0.8, behavior: 'smooth' });
+        btns[1].onclick = () => g.scrollBy({ left: -g.clientWidth * 0.8, behavior: 'smooth' });
+      }
+    });
+
+    // הפעלת Motion Blur וכניסת אלמנטים בגלילה
+    const targets = document.querySelectorAll('section h1, section h2, section p, section .me img, section .v, section .g, section .arrows, section .row > *');
+    targets.forEach((el) => el.classList.add('a'));
+
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) e.target.classList.add('on');
+      });
+    }, { threshold: 0.15 });
+
+    targets.forEach((el) => io.observe(el));
+
+    // הדגשת הקישור הפעיל בסרגל העליון
+    const navLinks = document.querySelectorAll('nav a');
+    const secIo = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          navLinks.forEach((a) => {
+            a.classList.toggle('active', a.getAttribute('href') === `#${e.target.id}`);
+          });
+        }
+      });
+    }, { threshold: 0.5 });
+
+    document.querySelectorAll('section[id]').forEach((s) => secIo.observe(s));
+  </script>
+</body>
+</html>
