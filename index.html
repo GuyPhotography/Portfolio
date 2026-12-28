@@ -66,7 +66,7 @@ dialog[open]{animation:pop .5s cubic-bezier(.2,.9,.3,1.2) both}@keyframes pop{fr
 .g .v,.strip img,dialog img,dialog .box{box-shadow:var(--sh)}.me{box-shadow:var(--sh),0 0 40px #f0c24b55}
 .strip img{max-height:calc(100% - 44px)}
 .g{gap:14px}@media(max-width:699px){.g>*{flex-basis:74%}}@media(min-width:1000px){.g{gap:30px}}
-.g>.vw{position:relative;transform:scale(.91);filter:blur(2px) brightness(.85);transition:transform .45s ease,filter .45s ease}.g>.vw.mid{transform:none;filter:none}.g.nt>.vw{transition:none}
+.g>.vw{position:relative;transform:scale(.91);filter:blur(2.16px) brightness(.78);transition:transform .45s ease,filter .45s ease}.g>.vw.mid{transform:none;filter:none}.g.nt>.vw{transition:none}
 .vw:after{content:"";position:absolute;top:50%;left:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;border:2px solid #f0c24bcc;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5v14l11-7z' fill='%23f0c24b'/%3E%3C/svg%3E") center/48% no-repeat,#0007;opacity:.85;pointer-events:none}
 .menu{width:max-content;max-width:100%;margin-left:auto;margin-right:auto}.menu a{transition:color .3s}.menu a.cur{color:var(--ac)}
 dialog[open].out{animation:unpop .45s cubic-bezier(.7,-.2,.8,.1) forwards}dialog[open].out::backdrop{animation:unfade .45s ease forwards}@keyframes unpop{to{opacity:0;transform:translateY(80px) scale(.6)}}@keyframes unfade{to{opacity:0}}
@@ -116,7 +116,7 @@ if(k<1)requestAnimationFrame(f);else{parts.forEach(x=>x.style.filter='');root.st
 if(matchMedia('(pointer:fine)').matches)addEventListener('wheel',ev=>{if(ev.ctrlKey||d.open||Math.abs(ev.deltaX)>Math.abs(ev.deltaY))return;const quiet=ev.timeStamp-last>120;last=ev.timeStamp;if(busy||!quiet){ev.preventDefault();return}
 const l=stops(),y=scrollY,n=ev.deltaY>0?l.find(v=>v>y+5):[...l].reverse().find(v=>v<y-5);if(n===undefined||Math.abs(n-y)>innerHeight*1.15)return;ev.preventDefault();go(n)},{passive:false});
 document.querySelectorAll('.menu a').forEach(a=>a.onclick=ev=>{ev.preventDefault();if(!busy)go(top_(document.querySelector(a.getAttribute('href'))))});
-document.querySelector('.home').onclick=()=>{if(!busy)go(0,2000)};
+document.querySelector('.home').onclick=()=>{if(!busy)go(0,1000)};
 
 // Stills: every image file uploaded to the GitHub repository
 (async()=>{const owner=location.hostname.split('.')[0],repo=location.pathname.split('/')[1],name=repo&&!repo.endsWith('.html')?repo:owner+'.github.io';
