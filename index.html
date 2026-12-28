@@ -105,26 +105,61 @@ const l=stops(),y=scrollY,n=ev.deltaY>0?l.find(v=>v>y+5):[...l].reverse().find(v
 document.querySelectorAll('.menu a').forEach(a=>a.onclick=ev=>{ev.preventDefault();if(!busy)go(top_(document.querySelector(a.getAttribute('href'))))});
 document.querySelector('.home').onclick=()=>{if(!busy)go(0,2000)};
 
-// סטילס: תנועה רציפה ואיטית שמאלה
-(()=>{const g=document.querySelector('#stills .g'),arrows=g.nextElementSibling,SPEED=40; // פיקסלים בשנייה
-if(calm)return;
-g.style.scrollSnapType='none';
-g.querySelectorAll('img').forEach(i=>i.loading='eager');
-let pos=g.scrollLeft,last=performance.now(),holdUntil=0;
-const hold=()=>{holdUntil=performance.now()+1500};
-['pointerdown','touchstart','touchmove','touchend','wheel'].forEach(e=>g.addEventListener(e,hold,{passive:true}));
-arrows.addEventListener('click',hold);
-addEventListener('resize',()=>{pos=g.scrollLeft});
-requestAnimationFrame(function step(now){
-  const dt=Math.min(now-last,50);last=now;
-  if(now<holdUntil)pos=g.scrollLeft;
-  else{
-    const c=g.children,n=c.length/5,W=c[n].offsetLeft-c[0].offsetLeft,
-    end=c[2*n].offsetLeft-(g.clientWidth-c[0].offsetWidth)/2+W;
-    pos+=SPEED*dt/1000;
-    if(pos>=end)pos-=W;
-    g.scrollLeft=pos;
-  }
-  requestAnimationFrame(step);
-})})();
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>תצוגה מקדימה – סטילס</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;900&display=swap" rel="stylesheet">
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;background:#050505;color:#f4f1ec;font:300 18px/1.7 Heebo,Arial,sans-serif;text-align:center}section{width:100%}h2{font-size:36px;font-weight:900;margin:0}h2:after{content:"";display:block;width:56px;height:3px;margin:8px auto;background:#f0c24b}p{margin:0 0 24px}</style></head><body>
+<section id="stills"><h2>סטילס</h2><p>מהעדשה ללייטרום – צילום מדויק ועריכה מוקפדת</p><div class="g"></div></section>
+<!-- שתי קרוסלות סטילס: להדביק ב-index.html ממש לפני </body> -->
+<style>
+.mq{width:100%;overflow:hidden;direction:ltr;padding:8px 0}
+.mq-track{display:flex;width:max-content;animation:mq var(--t,30s) linear infinite;will-change:transform}
+.mq-right .mq-track{animation-direction:reverse}
+@keyframes mq{to{transform:translateX(var(--w))}}
+.mq-item{flex:none;width:clamp(230px,34vw,420px);aspect-ratio:16/10;margin-right:14px;border:1px solid #fff4;border-radius:10px;background:#111;overflow:hidden;cursor:pointer;display:grid;place-items:center;color:#aaa;font-size:14px;direction:rtl}
+.mq-item img{width:100%;height:100%;max-width:none;object-fit:cover;display:block}
+</style>
+<script>
+(()=>{
+const SPEED=80; // פיקסלים בשנייה
+const section=document.querySelector('#stills'), old=section.querySelector('.g');
+if(old.nextElementSibling?.classList.contains('arrows'))old.nextElementSibling.remove();
+
+// מחפש את הקובץ בכמה שמות, סיומות ותיקיות נפוצים
+function find(n){
+  const names=['סטילס-'+n,'סטילס '+n,'סטילס ('+n+')','סטילס_'+n]; if(n===1)names.unshift('סטילס');
+  const list=[];
+  for(const dir of ['','images/'])for(const name of names)for(const ext of ['jpg','JPG','jpeg','png','PNG','webp'])list.push(dir+name+'.'+ext);
+  return new Promise(done=>{let i=0;const t=new Image();
+    t.onload=()=>done(t.getAttribute('src'));
+    t.onerror=()=>i<list.length?t.src=list[i++]:done(null);
+    t.src=list[i++];});
+}
+
+const all=Array.from({length:17},(_,i)=>i+1);
+const rows=[all.slice(0,9),all.slice(9)].map((nums,r)=>{
+  const row=document.createElement('div');row.className='mq'+(r?' mq-right':'');
+  const track=document.createElement('div');track.className='mq-track';row.append(track);
+  for(let copy=0;copy<3;copy++)nums.forEach(n=>{
+    const item=document.createElement('div');item.className='mq-item';item.dataset.n=n;
+    item.textContent='סטילס '+n;track.append(item);});
+  return {row,track,count:nums.length};
+});
+old.replaceWith(...rows.map(r=>r.row));
+
+function measure(){rows.forEach(({track,count})=>{
+  const w=track.children[count].offsetLeft-track.children[0].offsetLeft;
+  track.style.setProperty('--w',-w+'px');track.style.setProperty('--t',w/SPEED+'s');});}
+measure();addEventListener('resize',measure);
+
+all.forEach(async n=>{
+  const src=await find(n);
+  section.querySelectorAll('.mq-item[data-n="'+n+'"]').forEach(item=>{
+    if(!src){item.textContent='לא נמצא: סטילס-'+n+'.jpg';return;}
+    const img=new Image();img.src=src;img.alt='סטילס '+n;item.replaceChildren(img);
+    item.onclick=()=>{if(typeof play==='function')play(img)}; // הגדלה בלחיצה, התנועה נמשכת
+  });
+});
+})();
+</script>
+</body></html>
 </script></body></html>
