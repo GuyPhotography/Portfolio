@@ -106,10 +106,10 @@ document.querySelector('.home').onclick=()=>{if(!busy)go(0,2000)};
 
 // Stills: every image file uploaded to the GitHub repository
 (async()=>{const owner=location.hostname.split('.')[0],repo=location.pathname.split('/')[1],name=repo&&!repo.endsWith('.html')?repo:owner+'.github.io';
-let files;try{files=await(await fetch('https://api.github.com/repos/'+owner+'/'+name+'/contents/')).json()}catch(e){return}
+let files;try{files=await(await fetch('https://api.github.com/repos/'+owner+'/'+name+'/contents/'+encodeURIComponent('סטילס'))).json()}catch(e){return}
 if(!Array.isArray(files))return;const pics=files.filter(f=>/\.(jpe?g|png|webp)$/i.test(f.name)).sort((a,b)=>a.name.localeCompare(b.name,'he',{numeric:true}));if(!pics.length)return;
 const sec=document.getElementById('stills'),st=sec.querySelector('.strip');sec.hidden=false;document.querySelector('.menu a[href="#stills"]').hidden=false;
-const add=()=>pics.forEach(f=>{const i=document.createElement('img');i.src=encodeURIComponent(f.name);i.alt='';i.onclick=()=>{d.querySelectorAll('img,iframe').forEach(x=>x.remove());const big=i.cloneNode();big.className='photo';d.append(big);d.showModal()};st.append(i)});
+const add=()=>pics.forEach(f=>{const i=document.createElement('img');i.src=encodeURIComponent('סטילס')+'/'+encodeURIComponent(f.name);i.alt='';i.onclick=()=>{d.querySelectorAll('img,iframe').forEach(x=>x.remove());const big=i.cloneNode();big.className='photo';d.append(big);d.showModal()};st.append(i)});
 add();await Promise.all([...st.children].map(i=>i.decode().catch(()=>{})));
 const set=st.scrollWidth,times=Math.ceil(st.clientWidth/set)+1;for(let k=0;k<times;k++)add();
 let x=0,last=0,hold=0;const wait=()=>hold=performance.now()+2000;['pointerdown','touchstart','touchmove','wheel'].forEach(e=>st.addEventListener(e,wait,{passive:true}));
