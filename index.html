@@ -198,4 +198,4 @@ const draw=()=>{if(v.readyState<2)return;x.drawImage(v,0,0,w,h,0,0,w,h);const s=
 const tick=()=>{draw();if(on){if(v.paused)v.play().catch(()=>{});raf=requestAnimationFrame(tick)}};
 r.oninput=()=>{box.style.setProperty('--p',r.value+'%');draw()};v.onloadeddata=draw;
 new IntersectionObserver(([e])=>{if(e.isIntersecting===on)return;on=e.isIntersecting;cancelAnimationFrame(raf);if(on){v.preload='auto';v.play().catch(()=>{});tick()}else v.pause()},{rootMargin:'200px'}).observe(box)});
-</script></body></html>
+</script><script>document.addEventListener('click',e=>{const a=e.target.closest('a[href^="mailto:"]');if(!a||!matchMedia('(hover:hover) and (pointer:fine)').matches)return;e.preventDefault();window.open('https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(a.getAttribute('href').slice(7)),'_blank','noopener')});</script></body></html>
