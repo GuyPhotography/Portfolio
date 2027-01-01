@@ -121,7 +121,7 @@ g.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{const W=w(),b
 
 if('IntersectionObserver' in window){const q=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');q.unobserve(e.target)}}),{threshold:.2});document.querySelectorAll('.g,.arrows,.row>*').forEach((el,i)=>{el.classList.add('a');if(el.parentNode.className==='row')el.style.transitionDelay=(.2+[...el.parentNode.children].indexOf(el)*.15)+'s';q.observe(el)})}
 
-const YT={"SHOWREEL":"xLksFpUhAHQ","אין יותר פוקוס":"rq2QHwAIWyo","Coffee":"oiZcj8sxfpI","בריחה למסך הגדול":"TN0u6WOnHr0","הצל שלה - אורי אייזיק":"OoRHkOI18RA","ferdinand v2":"wPSV8HeW55s","זמן שאול":"Ul3LBY1zbyk","מיוחדת סרט רגש יג":"IZ2W1T5Z2g4","חמש דקות":"SQ5FZ0orKYg","נפילת סוכר":"q41npP1d16Y"};
+const YT={"SHOWREEL":"aL2h4BYJ784","אין יותר פוקוס":"rq2QHwAIWyo","Coffee":"oiZcj8sxfpI","בריחה למסך הגדול":"TN0u6WOnHr0","הצל שלה - אורי אייזיק":"OoRHkOI18RA","ferdinand v2":"wPSV8HeW55s","זמן שאול":"Ul3LBY1zbyk","מיוחדת סרט רגש יג":"IZ2W1T5Z2g4","חמש דקות":"SQ5FZ0orKYg","נפילת סוכר":"q41npP1d16Y"};
 const coarse=matchMedia('(pointer:coarse)').matches;
 document.addEventListener('fullscreenchange',()=>{const box=d.querySelector('.box');if(document.fullscreenElement){locked=true;box&&box.classList.add('big')}else if(locked&&d.open){locked=false;shut()}});
 // own minimal player around the embed: the video site's title and buttons are cropped or blocked, the timeline is ours
