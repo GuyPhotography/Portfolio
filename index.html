@@ -167,17 +167,16 @@ const l=stops(),y=scrollY,n=ev.deltaY>0?l.find(v=>v>y+5):[...l].reverse().find(v
 document.querySelectorAll('.menu a').forEach(a=>a.onclick=ev=>{ev.preventDefault();if(!busy)go(top_(document.querySelector(a.getAttribute('href'))))});
 document.querySelector('.home').onclick=()=>{if(!busy)go(0,1000)};
 
-// Stills: every image file uploaded to the GitHub repository
-(async()=>{const owner=location.hostname.split('.')[0],repo=location.pathname.split('/')[1],name=repo&&!repo.endsWith('.html')?repo:owner+'.github.io';
-let files;try{files=await(await fetch('https://api.github.com/repos/'+owner+'/'+name+'/contents/'+encodeURIComponent('סטילס'))).json()}catch(e){return}
-if(!Array.isArray(files))return;const pics=files.filter(f=>/\.(jpe?g|png|webp)$/i.test(f.name)).sort((a,b)=>a.name.localeCompare(b.name,'he',{numeric:true}));if(!pics.length)return;
+// Stills: fixed list of the pictures in the repository folder (no GitHub API call, so the gallery never disappears)
+(async()=>{const files=[{name:'סטילס-10.jpg',sha:'e5976e0aaf29782254f0b1e865e440612b31bb37'},{name:'סטילס-11.jpg',sha:'861d6276a01eb384d5c2a333fa2a66c709ab7f8c'},{name:'סטילס-12.jpg',sha:'c41039f18bac67679c05cd2b15d1f002bb227d9e'},{name:'סטילס-13.jpg',sha:'d7c440348383915cdf7532e29c1c84fa6b9de90c'},{name:'סטילס-14.jpg',sha:'d622dde4119c5aad3d1079a8ad81138fbdab3b41'},{name:'סטילס-15.jpg',sha:'43a39dfe51fdc47f75aaceae2f38ca692a4a15e6'},{name:'סטילס-16.jpg',sha:'a8e06fa5535ab7c59280a11b0989b68f4c20986a'},{name:'סטילס-17.jpg',sha:'998ce47da4ff23d4230da8ba6c50cc019354049d'},{name:'סטילס-2.jpg',sha:'9162a9924e828703c53d805589df32fc089e0f6e'},{name:'סטילס-3.jpg',sha:'372f180fdc7237cdc52866ce4ddccce13fe18118'},{name:'סטילס-4.jpg',sha:'0e4bf81e0d446a526f79f4a1a6d17d921f51e836'},{name:'סטילס-5.jpg',sha:'1490d5bfe9418a1d917bd41bff3d2e9727eb2b86'},{name:'סטילס-6.jpg',sha:'7f12da4c8289ba67a7705b6c7990f53c67318bed'},{name:'סטילס-7.jpg',sha:'588b94d0c710fbb9a4da5c11a5160aec6ce740b6'},{name:'סטילס-8.jpg',sha:'e11979f55d0e0b4c539d34fb1cfac999cd44907d'},{name:'סטילס-9.jpg',sha:'c4cb84ddaf788324ae01acb69f8a1344323463a1'},{name:'סטילס.jpg',sha:'b3e059925cf2eba55d9ef31128efd712bef121ea'}];
+const pics=files.filter(f=>/\.(jpe?g|png|webp)$/i.test(f.name)).sort((a,b)=>a.name.localeCompare(b.name,'he',{numeric:true}));if(!pics.length)return;
 const sec=document.getElementById('stills'),st=sec.querySelector('.strip');sec.hidden=false;document.querySelector('.menu a[href="#stills"]').hidden=false;
 const open_=src=>{d.querySelectorAll('img,iframe,.box').forEach(x=>x.remove());const big=document.createElement('img');big.src=src;big.alt='';big.className='photo';d.classList.remove('vid');d.append(big);d.showModal()};
 let cur=0,timer,sx=null,moved=false,acc=0,lock=0;
 const tall=matchMedia('(max-width:699px)').matches,url=f=>encodeURIComponent('סטילס')+'/'+encodeURIComponent(f.name);
 const SM={'e5976e0aaf29782254f0b1e865e440612b31bb37':'t','861d6276a01eb384d5c2a333fa2a66c709ab7f8c':'t','c41039f18bac67679c05cd2b15d1f002bb227d9e':'w','d7c440348383915cdf7532e29c1c84fa6b9de90c':'t','d622dde4119c5aad3d1079a8ad81138fbdab3b41':'t','43a39dfe51fdc47f75aaceae2f38ca692a4a15e6':'t','a8e06fa5535ab7c59280a11b0989b68f4c20986a':'w','998ce47da4ff23d4230da8ba6c50cc019354049d':'w','9162a9924e828703c53d805589df32fc089e0f6e':'t','372f180fdc7237cdc52866ce4ddccce13fe18118':'w','0e4bf81e0d446a526f79f4a1a6d17d921f51e836':'w','1490d5bfe9418a1d917bd41bff3d2e9727eb2b86':'w','7f12da4c8289ba67a7705b6c7990f53c67318bed':'w','588b94d0c710fbb9a4da5c11a5160aec6ce740b6':'t','e11979f55d0e0b4c539d34fb1cfac999cd44907d':'t','c4cb84ddaf788324ae01acb69f8a1344323463a1':'t','b3e059925cf2eba55d9ef31128efd712bef121ea':'w'},small=f=>SM[f.sha]?'sm-'+encodeURIComponent(f.name):url(f);
 const fit=await Promise.all(pics.map(f=>SM[f.sha]?(SM[f.sha]==='t')===tall:new Promise(r=>{const i=new Image();i.onload=()=>r((i.naturalHeight>i.naturalWidth)===tall);i.onerror=()=>r(false);i.src=url(f)})));
-const els=pics.filter((f,k)=>fit[k]).map((f,k)=>{const i=document.createElement('img');i.decoding='async';i.onerror=()=>{i.onerror=null;i.src=url(f)};i.src=small(f);i.dataset.full=url(f);i.alt='';i.draggable=false;i.onclick=()=>{if(moved)return;if(k===cur)open_(i.dataset.full);else{cur=k;show();restart()}};st.append(i);return i}),n=els.length;
+const els=pics.filter((f,k)=>fit[k]).map((f,k)=>{const i=document.createElement('img');i.decoding='async';i.onerror=()=>{i.onerror=null;i.src=url(f)};i.dataset.src=small(f);i.dataset.full=url(f);i.alt='';i.draggable=false;i.onclick=()=>{if(moved)return;if(k===cur)open_(i.dataset.full);else{cur=k;show();restart()}};st.append(i);return i}),n=els.length;
 // a real circle: front = current, sides = next and previous, everything else waits behind.
 // Depth follows the angle on every frame, so two pictures only change places when they are apart.
 let pos=0,goal=0,raf=0;
@@ -197,7 +196,9 @@ addEventListener('pointermove',e=>{if(sx===null)return;const dx=e.clientX-sx;if(
 ['pointerup','pointercancel'].forEach(t=>addEventListener(t,()=>sx=null));
 st.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();if(e.timeStamp<lock)return;acc+=e.deltaX;if(Math.abs(acc)>40){move(acc>0?1:-1);acc=0;lock=e.timeStamp+350}},{passive:false});
 st.tabIndex=0;st.onkeydown=e=>{if(e.key==='ArrowRight')move(1);else if(e.key==='ArrowLeft')move(-1);else if(e.key==='Enter')open_(els[cur].dataset.full)};
-show();restart()})();
+show();restart();
+// the pictures download only when the gallery is getting close
+new IntersectionObserver((e,o)=>{if(!e.some(x=>x.isIntersecting))return;o.disconnect();els.forEach(i=>i.src=i.dataset.src)},{rootMargin:'150% 0px'}).observe(sec)})();
 // closing plays the opening animation in reverse
 function shut(){if(!d.open||d.classList.contains('out'))return;if(d.classList.contains('vid')&&document.fullscreenElement){document.exitFullscreen().catch(()=>{}).then(shut);return}if(matchMedia('(prefers-reduced-motion:reduce)').matches){d.close();return}d.classList.add('out');setTimeout(()=>{d.close();d.classList.remove('out')},d.classList.contains('vid')?200:440)}
 // the video in the middle of each row is the sharp, larger one
@@ -222,4 +223,7 @@ const pick=()=>{if(document.hidden||d.open||busy)return;const v=[...document.que
 pick();setInterval(pick,200);
 document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||!e.target.closest)return;if(e.target.closest('.cta')){prep(reel);return}const v=e.target.closest('#film .g .vw.mid,#edit .g .vw.mid');if(v)prep(v.querySelector('img'))})}
 </script>
-<script>document.querySelectorAll('#film .g>.vw,#edit .g>.vw').forEach(w=>{const i=w.querySelector('.v');if(i)w.dataset.t=i.alt})</script></body></html>
+<script>document.querySelectorAll('#film .g>.vw,#edit .g>.vw').forEach(w=>{const i=w.querySelector('.v');if(i)w.dataset.t=i.alt})</script><script>/* drag hint: the first time the colour section shows up, the line on the first comparison moves by itself */(()=>{const box=document.querySelector('#color .cmp');if(!box||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const r=box.querySelector('input');r.step='0.1';let raf,wait,stop=false;
+const cancel=()=>{stop=true;clearTimeout(wait);cancelAnimationFrame(raf);o.disconnect()};['pointerdown','keydown'].forEach(t=>r.addEventListener(t,cancel));
+const keys=[50,78,22,50],ms=800,ease=q=>q<.5?4*q*q*q:1-Math.pow(2-2*q,3)/2,set=v=>{r.value=v;r.oninput()};
+const o=new IntersectionObserver(([e])=>{clearTimeout(wait);if(!e.isIntersecting||stop)return;wait=setTimeout(()=>{o.disconnect();let t0;raf=requestAnimationFrame(function f(now){t0??=now;const t=(now-t0)/ms,k=Math.min(keys.length-2,Math.floor(t)),q=Math.min(1,t-k);set(keys[k]+(keys[k+1]-keys[k])*ease(q));if(t<keys.length-1&&!stop)raf=requestAnimationFrame(f)})},600)},{threshold:.8});o.observe(box)})();</script></body></html>
