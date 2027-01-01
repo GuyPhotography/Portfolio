@@ -122,24 +122,24 @@ document.addEventListener('fullscreenchange',()=>{const box=d.querySelector('.bo
 // own minimal player around the embed: the video site's title and buttons are cropped or blocked, the timeline is ours
 let yt=null,locked=false;
 const say=(func,...args)=>yt&&yt.f.contentWindow.postMessage(JSON.stringify({event:'command',func,args}),'https://www.youtube.com');
-addEventListener('message',e=>{if(!yt||e.source!==yt.f.contentWindow)return;let m;try{m=JSON.parse(e.data)}catch{return}if(!yt.ready&&(m.event==='onReady'||m.event==='initialDelivery')){yt.ready=true;clearInterval(yt.hello);if(yt.want)say('playVideo')}const i=m.info;if(i===null||i===undefined)return;const st=typeof i==='number'&&m.event==='onStateChange'?i:i.playerState;
+addEventListener('message',e=>{if(!yt||e.source!==yt.f.contentWindow)return;let m;try{m=JSON.parse(e.data)}catch{return}if(!yt.ready&&(m.event==='onReady'||m.event==='initialDelivery')){yt.ready=true;clearInterval(yt.hello);if(yt.want)start()}const i=m.info;if(i===null||i===undefined)return;const st=typeof i==='number'&&m.event==='onStateChange'?i:i.playerState;
 if(i.duration)yt.len=i.duration;if(i.currentTime!==undefined&&yt.len&&!yt.drag){yt.r.value=i.currentTime/yt.len*1000;yt.r.style.setProperty('--p',yt.r.value/10+'%')}
-if(st!==undefined){clearInterval(yt.hello);if(st===1){yt.box.classList.add('live');yt.box.classList.remove('paused')}if(st===2)yt.box.classList.add('paused');if(st===0)shut()}});
+if(st!==undefined){clearInterval(yt.hello);if(!d.open){if(st===1){say('pauseVideo');say('seekTo',0,true)}return}if(st===1){yt.box.classList.add('live');yt.box.classList.remove('paused')}if(st===2)yt.box.classList.add('paused');if(st===0)shut()}});
 const embed=location.protocol.startsWith('http'),ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 // one player is prepared in advance for the video most likely to be clicked next, so a click only has to press play
-let warm=null;
+let warm=null;const buffer=matchMedia('(pointer:fine)').matches,start=()=>{say('unMute');say('playVideo')};
 const drop=()=>{if(warm){warm.box.remove();if(yt===warm)yt=null;warm=null}};
 function prep(t){if(!embed||ios||d.open||!YT[t.alt]||(warm&&warm.box.isConnected&&warm.alt===t.alt))return;drop();warm=yt=build(t,false)}
 function play(t){const id=YT[t.alt];let me=warm&&warm.box.isConnected&&warm.alt===t.alt?warm:null;if(!me)drop();warm=null;d.querySelectorAll(':scope>img,:scope>.box').forEach(x=>{if(!me||x!==me.box)x.remove()});
 if(!embed){const m=document.createElement('img');m.className='box';m.src=t.src;m.alt=t.alt;d.append(m);d.showModal();return}
 const warmed=!!me;if(!me)me=build(t,true);yt=me;const m=me.box;setTimeout(()=>m.classList.add('show'),2500);
 d.classList.add('vid');d.showModal();if(coarse&&m.requestFullscreen)m.requestFullscreen({navigationUI:'hide'}).catch(()=>{});
-if(warmed){me.want=true;if(me.ready)say('playVideo');setTimeout(()=>{if(yt===me&&!m.classList.contains('live'))me.f.src=me.f.src.replace('autoplay=0','autoplay=1')},3000)}}
+if(warmed){me.want=true;m.classList.remove('live','paused');if(me.ready){say('seekTo',0,true);start()}setTimeout(()=>{if(yt===me&&!m.classList.contains('live'))me.f.src=me.f.src.replace('autoplay=0','autoplay=1').replace('&mute=1','')},3000)}}
 function build(t,auto){const id=YT[t.alt];let m;
 m=document.createElement('div');m.className='box';m.style.setProperty('--ar',t.alt==='ferdinand v2'?4/3:16/9);
 m.innerHTML='<div class="rot"><div class="stage"><iframe></iframe></div><div class="tap"></div><div class="bar"><button type="button" class="pp" aria-label="נגן או עצור"><svg viewBox="0 0 24 24"><path class="ic-play" d="M8 5v14l11-7z"/><path class="ic-pause" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><input class="tl" type="range" min="0" max="1000" value="0" step="1" aria-label="ציר זמן"><button type="button" class="full" aria-label="מסך מלא"><svg viewBox="0 0 24 24"><path class="ic-big" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="ic-small" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></div></div>';
 const f=m.querySelector('iframe'),r=m.querySelector('.tl');f.allow='autoplay; fullscreen; encrypted-media';f.referrerPolicy='strict-origin-when-cross-origin';f.title=t.alt;
-f.src='https://www.youtube.com/embed/'+id+'?autoplay='+(auto?1:0)+'&playsinline=1&controls=0&rel=0&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1&origin='+encodeURIComponent(location.origin);
+f.src='https://www.youtube.com/embed/'+id+'?autoplay='+(auto||buffer?1:0)+(!auto&&buffer?'&mute=1':'')+'&playsinline=1&controls=0&rel=0&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1&origin='+encodeURIComponent(location.origin);
 const me={f,r,box:m,len:0,drag:false,alt:t.alt,ready:false,want:false};f.onload=()=>{let n=0;me.hello=setInterval(()=>{if(!f.isConnected||++n>40)return clearInterval(me.hello);f.contentWindow.postMessage('{"event":"listening","id":1,"channel":"widget"}','https://www.youtube.com')},250)};
 m.querySelector('.tap').onclick=m.querySelector('.pp').onclick=()=>say(m.classList.contains('paused')||!m.classList.contains('live')?'playVideo':'pauseVideo');
 
@@ -194,7 +194,7 @@ st.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)<=Math.abs(e.deltaY))return
 st.tabIndex=0;st.onkeydown=e=>{if(e.key==='ArrowRight')move(1);else if(e.key==='ArrowLeft')move(-1);else if(e.key==='Enter')open_(els[cur].dataset.full)};
 show();restart()})();
 // closing plays the opening animation in reverse
-function shut(){if(!d.open||d.classList.contains('out'))return;if(matchMedia('(prefers-reduced-motion:reduce)').matches){d.close();return}d.classList.add('out');setTimeout(()=>{d.close();d.classList.remove('out')},d.classList.contains('vid')?200:440)}
+function shut(){if(!d.open||d.classList.contains('out'))return;if(d.classList.contains('vid')){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});d.close();return}if(matchMedia('(prefers-reduced-motion:reduce)').matches){d.close();return}d.classList.add('out');setTimeout(()=>{d.close();d.classList.remove('out')},d.classList.contains('vid')?200:440)}
 // the video in the middle of each row is the sharp, larger one
 document.querySelectorAll('.g').forEach(g=>{let prev=g.scrollLeft;const mark=()=>{const jump=Math.abs(g.scrollLeft-prev)>g.firstElementChild.offsetWidth*1.5;prev=g.scrollLeft;const c=g.scrollLeft+g.clientWidth/2;let best,bd=Infinity;for(const e of g.children){const x=Math.abs(e.offsetLeft+e.offsetWidth/2-c);if(x<bd){bd=x;best=e}}if(jump)g.classList.add('nt');for(const e of g.children)e.classList.toggle('mid',e===best);if(jump){g.offsetWidth;requestAnimationFrame(()=>g.classList.remove('nt'))}};g.addEventListener('scroll',mark,{passive:true});addEventListener('resize',mark);mark()});
 // yellow menu item for the section on screen
