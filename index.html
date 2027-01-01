@@ -1,6 +1,7 @@
 <!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>גיא ארדיטי</title>
 <meta name="claude:search" content="Portfolio page of Guy Arditi, a photographer, video editor and colorist, in Hebrew. Dark cinematic one-page layout with a showreel, an about section and video work.">
 <link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://www.youtube.com"><link rel="preconnect" href="https://i.ytimg.com"><link rel="preconnect" href="https://www.google.com">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#000;--tx:#f4f1ec;--mu:#e6e2da;--ac:#f0c24b;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
@@ -121,24 +122,32 @@ document.addEventListener('fullscreenchange',()=>{const box=d.querySelector('.bo
 // own minimal player around the embed: the video site's title and buttons are cropped or blocked, the timeline is ours
 let yt=null,locked=false;
 const say=(func,...args)=>yt&&yt.f.contentWindow.postMessage(JSON.stringify({event:'command',func,args}),'https://www.youtube.com');
-addEventListener('message',e=>{if(!yt||e.source!==yt.f.contentWindow)return;let m;try{m=JSON.parse(e.data)}catch{return}const i=m.info;if(i===null||i===undefined)return;const st=typeof i==='number'&&m.event==='onStateChange'?i:i.playerState;
+addEventListener('message',e=>{if(!yt||e.source!==yt.f.contentWindow)return;let m;try{m=JSON.parse(e.data)}catch{return}if(!yt.ready&&(m.event==='onReady'||m.event==='initialDelivery')){yt.ready=true;clearInterval(yt.hello);if(yt.want)say('playVideo')}const i=m.info;if(i===null||i===undefined)return;const st=typeof i==='number'&&m.event==='onStateChange'?i:i.playerState;
 if(i.duration)yt.len=i.duration;if(i.currentTime!==undefined&&yt.len&&!yt.drag){yt.r.value=i.currentTime/yt.len*1000;yt.r.style.setProperty('--p',yt.r.value/10+'%')}
 if(st!==undefined){clearInterval(yt.hello);if(st===1){yt.box.classList.add('live');yt.box.classList.remove('paused')}if(st===2)yt.box.classList.add('paused');if(st===0)shut()}});
-function play(t){d.querySelectorAll('img,iframe,.box').forEach(x=>x.remove());const id=YT[t.alt],embed=location.protocol.startsWith('http');
-let m;if(!embed){m=document.createElement('img');m.className='box';m.src=t.src;m.alt=t.alt;d.append(m);d.showModal();return}
+const embed=location.protocol.startsWith('http'),ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+// one player is prepared in advance for the video most likely to be clicked next, so a click only has to press play
+let warm=null;
+const drop=()=>{if(warm){warm.box.remove();if(yt===warm)yt=null;warm=null}};
+function prep(t){if(!embed||ios||d.open||!YT[t.alt]||(warm&&warm.box.isConnected&&warm.alt===t.alt))return;drop();warm=yt=build(t,false)}
+function play(t){const id=YT[t.alt];let me=warm&&warm.box.isConnected&&warm.alt===t.alt?warm:null;if(!me)drop();warm=null;d.querySelectorAll(':scope>img,:scope>.box').forEach(x=>{if(!me||x!==me.box)x.remove()});
+if(!embed){const m=document.createElement('img');m.className='box';m.src=t.src;m.alt=t.alt;d.append(m);d.showModal();return}
+const warmed=!!me;if(!me)me=build(t,true);yt=me;const m=me.box;setTimeout(()=>m.classList.add('show'),2500);
+d.classList.add('vid');d.showModal();if(coarse&&m.requestFullscreen)m.requestFullscreen({navigationUI:'hide'}).catch(()=>{});
+if(warmed){me.want=true;if(me.ready)say('playVideo');setTimeout(()=>{if(yt===me&&!m.classList.contains('live'))me.f.src=me.f.src.replace('autoplay=0','autoplay=1')},3000)}}
+function build(t,auto){const id=YT[t.alt];let m;
 m=document.createElement('div');m.className='box';m.style.setProperty('--ar',t.alt==='ferdinand v2'?4/3:16/9);
 m.innerHTML='<div class="rot"><div class="stage"><iframe></iframe></div><div class="tap"></div><div class="bar"><button type="button" class="pp" aria-label="נגן או עצור"><svg viewBox="0 0 24 24"><path class="ic-play" d="M8 5v14l11-7z"/><path class="ic-pause" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><input class="tl" type="range" min="0" max="1000" value="0" step="1" aria-label="ציר זמן"><button type="button" class="full" aria-label="מסך מלא"><svg viewBox="0 0 24 24"><path class="ic-big" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="ic-small" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></div></div>';
 const f=m.querySelector('iframe'),r=m.querySelector('.tl');f.allow='autoplay; fullscreen; encrypted-media';f.referrerPolicy='strict-origin-when-cross-origin';f.title=t.alt;
-f.src='https://www.youtube.com/embed/'+id+'?autoplay=1&playsinline=1&controls=0&rel=0&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1&origin='+encodeURIComponent(location.origin);
-yt={f,r,box:m,len:0,drag:false};const me=yt;f.onload=()=>{let n=0;me.hello=setInterval(()=>{if(!f.isConnected||++n>40)return clearInterval(me.hello);f.contentWindow.postMessage('{"event":"listening","id":1,"channel":"widget"}','https://www.youtube.com')},250)};
+f.src='https://www.youtube.com/embed/'+id+'?autoplay='+(auto?1:0)+'&playsinline=1&controls=0&rel=0&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1&origin='+encodeURIComponent(location.origin);
+const me={f,r,box:m,len:0,drag:false,alt:t.alt,ready:false,want:false};f.onload=()=>{let n=0;me.hello=setInterval(()=>{if(!f.isConnected||++n>40)return clearInterval(me.hello);f.contentWindow.postMessage('{"event":"listening","id":1,"channel":"widget"}','https://www.youtube.com')},250)};
 m.querySelector('.tap').onclick=m.querySelector('.pp').onclick=()=>say(m.classList.contains('paused')||!m.classList.contains('live')?'playVideo':'pauseVideo');
 
 const fs=m.querySelector('.full');fs.hidden=!coarse&&!document.fullscreenEnabled;m.classList.toggle('big',coarse);fs.onclick=()=>{if(coarse||document.fullscreenElement)shut();else m.requestFullscreen().catch(()=>{})};
-m.querySelector('.stage').style.backgroundImage='url('+t.src+')';setTimeout(()=>m.classList.add('show'),2500);
-r.oninput=()=>{me.drag=true;r.style.setProperty('--p',r.value/10+'%');if(me.len)say('seekTo',r.value/1000*me.len,false)};
+m.querySelector('.stage').style.backgroundImage='url('+t.src+')';r.oninput=()=>{me.drag=true;r.style.setProperty('--p',r.value/10+'%');if(me.len)say('seekTo',r.value/1000*me.len,false)};
 r.onchange=()=>{if(me.len)say('seekTo',r.value/1000*me.len,true);me.drag=false};
-d.append(m);d.classList.add('vid');d.showModal();if(coarse&&m.requestFullscreen)m.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}
-d.addEventListener('close',()=>{d.querySelectorAll('.box').forEach(x=>x.remove());yt=null;locked=false;d.classList.remove('vid');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})});
+d.append(m);return me}
+d.addEventListener('close',()=>{d.querySelectorAll('.box').forEach(x=>x.remove());yt=null;warm=null;locked=false;d.classList.remove('vid');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})});
 
 const root=document.documentElement,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute"><filter id="mb" x="0" y="-10%" width="100%" height="120%"><feGaussianBlur stdDeviation="0 0"/></filter></svg>');
@@ -200,4 +209,10 @@ const vf='requestVideoFrameCallback' in v;if(vf)v.requestVideoFrameCallback(func
 const tick=()=>{if(!vf)draw();if(on){if(v.paused)v.play().catch(()=>{});raf=requestAnimationFrame(tick)}};
 r.oninput=()=>{box.style.setProperty('--p',r.value+'%');draw()};v.onloadeddata=draw;
 new IntersectionObserver(([e])=>{if(e.isIntersecting===on)return;on=e.isIntersecting;cancelAnimationFrame(raf);if(on){v.preload='auto';v.play().catch(()=>{});tick()}else v.pause()},{rootMargin:'200px'}).observe(box)});
-</script><script>document.addEventListener('click',e=>{const a=e.target.closest('a[href^="mailto:"]');if(!a||!matchMedia('(hover:hover) and (pointer:fine)').matches)return;e.preventDefault();window.open('https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(a.getAttribute('href').slice(7)),'_blank','noopener')});</script><script>(()=>{let i;const ps=[...document.querySelectorAll('#me p')];i=0;ps.forEach(p=>{p.classList.add('words');const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(s=>{if(!s)return;if(/^\s+$/.test(s)){f.append(s);return}const e=document.createElement('span');e.className='w';e.textContent=s;e.style.setProperty('--i',i++);f.append(e)});c.replaceWith(f)}else if(c.nodeType===1)walk(c)})};walk(p)});const ws=document.querySelectorAll('.words .w');ws.forEach((e,k)=>e.style.setProperty('--i',(Math.acos(1-2*k/Math.max(1,ws.length-1))/Math.PI*(ws.length-1)).toFixed(2)));const play=()=>ps.forEach(p=>{p.classList.remove('go');p.offsetWidth;p.classList.add('go')});const sec=document.getElementById('me');new IntersectionObserver(([e])=>{if(e.isIntersecting)play();else ps.forEach(p=>p.classList.remove('go'))},{threshold:.5}).observe(sec);})();</script></body></html>
+</script><script>document.addEventListener('click',e=>{const a=e.target.closest('a[href^="mailto:"]');if(!a||!matchMedia('(hover:hover) and (pointer:fine)').matches)return;e.preventDefault();window.open('https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(a.getAttribute('href').slice(7)),'_blank','noopener')});</script><script>(()=>{let i;const ps=[...document.querySelectorAll('#me p')];i=0;ps.forEach(p=>{p.classList.add('words');const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(s=>{if(!s)return;if(/^\s+$/.test(s)){f.append(s);return}const e=document.createElement('span');e.className='w';e.textContent=s;e.style.setProperty('--i',i++);f.append(e)});c.replaceWith(f)}else if(c.nodeType===1)walk(c)})};walk(p)});const ws=document.querySelectorAll('.words .w');ws.forEach((e,k)=>e.style.setProperty('--i',(Math.acos(1-2*k/Math.max(1,ws.length-1))/Math.PI*(ws.length-1)).toFixed(2)));const play=()=>ps.forEach(p=>{p.classList.remove('go');p.offsetWidth;p.classList.add('go')});const sec=document.getElementById('me');new IntersectionObserver(([e])=>{if(e.isIntersecting)play();else ps.forEach(p=>p.classList.remove('go'))},{threshold:.5}).observe(sec);})();</script><script>
+// prepare the player of the middle video in the row on screen (desktop: also the one under the mouse)
+{let seen=null;const pick=()=>{if(document.hidden||d.open||busy)return;const h=innerHeight/2;const v=[...document.querySelectorAll('#film .g .vw.mid img,#edit .g .vw.mid img')].find(i=>{const r=i.getBoundingClientRect();return r.height&&r.top<h*1.5&&r.bottom>h*.5});if(!v){seen=null;return}if(v===seen)prep(v);seen=v};
+setInterval(pick,400);
+document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const v=e.target.closest&&e.target.closest('#film .g .vw.mid,#edit .g .vw.mid');if(v)prep(v.querySelector('img'))})}
+</script>
+</body></html>
